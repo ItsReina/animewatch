@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { FaBookOpen, FaFilm, FaGlobe, FaToriiGate, FaTv } from "react-icons/fa";
 import { AnimeCard } from "@/components/AnimeCard";
 import { MangaCard } from "@/components/MangaCard";
 import { SearchFilters } from "@/components/SearchFilters";
@@ -31,7 +32,6 @@ type SP = Promise<{
   sort?: string;
 }>;
 
-// Shortcut queries used by the home page and header "View All" / navigation links.
 const BROWSE: Record<string, { title: string; load: () => Promise<Anime[]> }> = {
   trending: { title: "Trending Now", load: () => getTrending(30) },
   airing: { title: "Airing Now", load: () => getAiringNow(30) },
@@ -89,7 +89,6 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
       sort: sort ? [sort] : undefined,
     };
 
-    // Parallel fetch based on selected category type
     const [animeRes, cinemetaRes, asuraRes] = await Promise.all([
       selectedType === "manga"
         ? Promise.resolve({ media: [], hasNextPage: false })
@@ -109,7 +108,6 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
     heading = query ? `Results for "${query}"` : genre ? `${genre} Catalog` : "Filtered Catalog";
     hasNextPage = animeRes.hasNextPage;
 
-    // Filter cinemeta into movies and TV series
     const cinemetaMovies = cinemetaRes.filter((item) => item.format === "MOVIE");
     const cinemetaSeries = cinemetaRes.filter((item) => item.format !== "MOVIE");
 
@@ -124,7 +122,6 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
     } else if (selectedType === "manga") {
       mangaItems = asuraRes;
     } else {
-      // "all": present all discovered items
       animeItems = animeRes.media;
       movieItems = cinemetaMovies;
       seriesItems = cinemetaSeries;
@@ -135,7 +132,6 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
     animeItems = await getTrending(30);
   }
 
-  // Combine video media items while preventing duplicate IDs
   const combinedMedia: Anime[] = [];
   const seenIds = new Set<string>();
 
@@ -172,16 +168,15 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
   };
 
   const TYPE_TABS = [
-    { id: "all", label: "All Results", icon: "🌐" },
-    { id: "anime", label: "Anime", icon: "⛩️" },
-    { id: "movies", label: "Movies", icon: "🎬" },
-    { id: "series", label: "TV Series", icon: "📺" },
-    { id: "manga", label: "Manga", icon: "📖" },
+    { id: "all", label: "All Results", icon: FaGlobe },
+    { id: "anime", label: "Anime", icon: FaToriiGate },
+    { id: "movies", label: "Movies", icon: FaFilm },
+    { id: "series", label: "TV Series", icon: FaTv },
+    { id: "manga", label: "Manga", icon: FaBookOpen },
   ];
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:pt-8">
-      {/* Breadcrumb Navigation */}
       <div className="mb-4 flex items-center gap-2 text-xs sm:text-sm text-muted">
         <Link href="/" className="hover:text-foreground transition-colors">
           Home
@@ -204,11 +199,11 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
           )}
         </div>
 
-        {/* Content Type Filter Pills */}
         {!browse && (
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
             {TYPE_TABS.map((tab) => {
               const isActive = selectedType === tab.id;
+              const Icon = tab.icon;
               return (
                 <Link
                   key={tab.id}
@@ -219,7 +214,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
                       : "border border-border/80 bg-surface text-muted hover:text-foreground hover:bg-surface-2"
                   }`}
                 >
-                  <span>{tab.icon}</span>
+                  <Icon className="text-sm" />
                   <span>{tab.label}</span>
                 </Link>
               );
@@ -228,7 +223,6 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
         )}
       </div>
 
-      {/* Advanced Filter drawer */}
       {!browse && selectedType !== "manga" && (
         <Suspense
           fallback={
@@ -239,7 +233,6 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
         </Suspense>
       )}
 
-      {/* Empty State */}
       {totalResultsCount === 0 ? (
         <div className="flex flex-col items-center justify-center py-24 text-center rounded-2xl border border-dashed border-border/80 bg-surface/40 p-6">
           <div className="grid h-16 w-16 place-items-center rounded-2xl bg-surface-2 text-muted mb-4">
@@ -270,7 +263,6 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
         </div>
       ) : (
         <div className="space-y-10">
-          {/* Combined / Filtered Video Media Grid */}
           {combinedMedia.length > 0 && (
             <div>
               {mangaItems.length > 0 && (
@@ -297,7 +289,6 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
             </div>
           )}
 
-          {/* Manga / Webtoons Grid */}
           {mangaItems.length > 0 && (
             <div>
               {combinedMedia.length > 0 && (
@@ -316,7 +307,6 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
         </div>
       )}
 
-      {/* Pagination Controls */}
       {!browse && (query || hasFilters) && selectedType !== "manga" && (pageNum > 1 || hasNextPage) && (
         <div className="mt-12 flex items-center justify-center gap-3">
           {pageNum > 1 && (
