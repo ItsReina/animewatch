@@ -2,13 +2,15 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import type { IconType } from "react-icons";
+import { FaBookOpen, FaFilm, FaToriiGate, FaTv } from "react-icons/fa";
 
 export type AppMode = "anime" | "movies" | "series" | "manga";
 
 export interface ModeInfo {
   id: AppMode;
   label: string;
-  icon: string;
+  icon: IconType;
   tagline: string;
   description: string;
   path: string;
@@ -19,7 +21,7 @@ export const APP_MODES: Record<AppMode, ModeInfo> = {
   anime: {
     id: "anime",
     label: "Anime",
-    icon: "⛩️",
+    icon: FaToriiGate,
     tagline: "Japanese & Chinese Animation",
     description: "Trending seasonal anime, donghua, movies & isekai sagas",
     path: "/",
@@ -28,7 +30,7 @@ export const APP_MODES: Record<AppMode, ModeInfo> = {
   movies: {
     id: "movies",
     label: "Movies",
-    icon: "🎬",
+    icon: FaFilm,
     tagline: "Blockbusters & Cinema",
     description: "Hollywood blockbusters, global cinema, sci-fi & action hits",
     path: "/movies",
@@ -37,7 +39,7 @@ export const APP_MODES: Record<AppMode, ModeInfo> = {
   series: {
     id: "series",
     label: "Series",
-    icon: "📺",
+    icon: FaTv,
     tagline: "TV Shows & Dramas",
     description: "Binge-worthy TV series, crime sagas, sitcoms & acclaimed dramas",
     path: "/series",
@@ -46,7 +48,7 @@ export const APP_MODES: Record<AppMode, ModeInfo> = {
   manga: {
     id: "manga",
     label: "Manga",
-    icon: "📖",
+    icon: FaBookOpen,
     tagline: "Manhwa & Webtoons",
     description: "Mihon-style manga catalog, webtoons, comics & instant reader",
     path: "/manga",
@@ -79,36 +81,27 @@ export function ModeProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [mode, setModeState] = useState<AppMode>("anime");
 
-  // Sync mode state directly based on URL pathname
   useEffect(() => {
     if (pathname.startsWith("/movies")) {
       setModeState("movies");
       try {
         localStorage.setItem(STORAGE_KEY, "movies");
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     } else if (pathname.startsWith("/series")) {
       setModeState("series");
       try {
         localStorage.setItem(STORAGE_KEY, "series");
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     } else if (pathname.startsWith("/manga")) {
       setModeState("manga");
       try {
         localStorage.setItem(STORAGE_KEY, "manga");
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     } else if (pathname === "/") {
       setModeState("anime");
       try {
         localStorage.setItem(STORAGE_KEY, "anime");
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   }, [pathname]);
 
@@ -117,9 +110,7 @@ export function ModeProvider({ children }: { children: React.ReactNode }) {
       setModeState(newMode);
       try {
         localStorage.setItem(STORAGE_KEY, newMode);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
 
       if (navigate && typeof window !== "undefined") {
         const targetPath = APP_MODES[newMode].path;
