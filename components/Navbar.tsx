@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { FaBookOpen, FaFilm, FaToriiGate, FaTv } from "react-icons/fa";
 import type { Anime } from "@/lib/types";
 import { displayTitle, formatLabel } from "@/lib/types";
 import { ALL_GENRES } from "@/lib/genres";
@@ -33,14 +34,12 @@ export function Navbar() {
   const boxRef = useRef<HTMLDivElement>(null);
   const genresRef = useRef<HTMLDivElement>(null);
 
-  // Netflix-style header: transparent over the hero, solid once scrolled
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Live search dropdown (debounced)
   useEffect(() => {
     const q = query.trim();
     if (q.length < 2) {
@@ -58,9 +57,7 @@ export function Navbar() {
         const data = (await res.json()) as { results: SearchDropdownResult[] };
         setResults(data.results.slice(0, 6));
         setOpen(true);
-      } catch {
-        /* aborted or failed — ignore */
-      } finally {
+      } catch {} finally {
         setLoading(false);
       }
     }, 300);
@@ -70,7 +67,6 @@ export function Navbar() {
     };
   }, [query]);
 
-  // Close dropdowns on outside click
   useEffect(() => {
     function onClick(e: MouseEvent) {
       if (boxRef.current && !boxRef.current.contains(e.target as Node)) {
@@ -106,7 +102,6 @@ export function Navbar() {
       }`}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
-        {/* Left: Brand Logo */}
         <div className="flex items-center gap-3 sm:gap-5 shrink-0">
           <Link href="/" onClick={() => handleModeSelect("anime")} className="flex shrink-0 items-center gap-2">
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent font-black text-white shadow-md shadow-accent/40">
@@ -117,10 +112,10 @@ export function Navbar() {
             </span>
           </Link>
 
-          {/* Desktop Persistent Mode Switcher Bar */}
           <div className="hidden lg:flex items-center gap-1 rounded-full border border-border/80 bg-surface/80 p-1 backdrop-blur-md">
             {modesList.map((m) => {
               const isActive = mode === m.id;
+              const Icon = m.icon;
               return (
                 <button
                   key={m.id}
@@ -131,7 +126,7 @@ export function Navbar() {
                       : "text-muted hover:text-foreground hover:bg-surface-2"
                   }`}
                 >
-                  <span>{m.icon}</span>
+                  <Icon className="text-sm" />
                   <span>{m.label}</span>
                 </button>
               );
@@ -139,7 +134,6 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Middle: Search Box */}
         <div ref={boxRef} className="relative min-w-0 flex-1 max-w-[210px] sm:max-w-xs md:max-w-sm">
           <form onSubmit={submit}>
             <input
@@ -239,7 +233,6 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Right: Navigation Links & Mobile Toggle */}
         <div className="flex items-center gap-2 sm:gap-5">
           <nav className="hidden shrink-0 items-center gap-4 text-sm font-medium text-muted sm:flex">
             <Link
@@ -258,7 +251,6 @@ export function Navbar() {
               Extensions
             </Link>
 
-            {/* Genres Mega-Dropdown */}
             <div
               ref={genresRef}
               className="relative"
@@ -307,7 +299,6 @@ export function Navbar() {
                     </Link>
                   </div>
 
-                  {/* Spotlight 6 Cards */}
                   <div className="grid grid-cols-3 gap-2 mb-3">
                     {ALL_GENRES.filter((g) => g.featured).map((g) => (
                       <Link
@@ -328,7 +319,6 @@ export function Navbar() {
                     ))}
                   </div>
 
-                  {/* Full A-Z Genre Grid */}
                   <div className="border-t border-border/80 pt-2.5">
                     <div className="text-[10.5px] font-bold uppercase tracking-wider text-muted mb-1.5">
                       All Genres (A to Z)
@@ -347,7 +337,6 @@ export function Navbar() {
                     </div>
                   </div>
 
-                  {/* Footer */}
                   <div className="mt-3 border-t border-border/70 pt-2.5 flex items-center justify-between">
                     <span className="text-[10.5px] text-muted truncate">
                       {ALL_GENRES.length} Categories Available
@@ -369,7 +358,6 @@ export function Navbar() {
             </Link>
           </nav>
 
-          {/* Hamburger Button (Mobile Only) */}
           <button
             onClick={() => setMenuOpen(!menuOpen)}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-foreground hover:bg-surface-2 sm:hidden cursor-pointer shadow-sm"
@@ -380,7 +368,6 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Bottom Navigation Bar */}
       <div className="fixed bottom-0 left-0 right-0 z-50 flex h-14 border-t border-border/60 bg-background/95 pb-safe backdrop-blur-md sm:hidden">
         <button
           onClick={() => handleModeSelect("anime")}
@@ -388,7 +375,7 @@ export function Navbar() {
             mode === "anime" ? "text-accent font-bold" : "text-muted hover:text-foreground"
           }`}
         >
-          <span className="text-sm">⛩️</span>
+          <FaToriiGate className="text-base" />
           <span className="text-[10px] font-medium">Anime</span>
         </button>
         <button
@@ -397,7 +384,7 @@ export function Navbar() {
             mode === "movies" ? "text-blue-500 font-bold" : "text-muted hover:text-foreground"
           }`}
         >
-          <span className="text-sm">🎬</span>
+          <FaFilm className="text-base" />
           <span className="text-[10px] font-medium">Movies</span>
         </button>
         <button
@@ -406,7 +393,7 @@ export function Navbar() {
             mode === "series" ? "text-emerald-500 font-bold" : "text-muted hover:text-foreground"
           }`}
         >
-          <span className="text-sm">📺</span>
+          <FaTv className="text-base" />
           <span className="text-[10px] font-medium">Series</span>
         </button>
         <button
@@ -415,7 +402,7 @@ export function Navbar() {
             mode === "manga" ? "text-amber-500 font-bold" : "text-muted hover:text-foreground"
           }`}
         >
-          <span className="text-sm">📖</span>
+          <FaBookOpen className="text-base" />
           <span className="text-[10px] font-medium">Manga</span>
         </button>
         <Link
@@ -429,15 +416,12 @@ export function Navbar() {
         </Link>
       </div>
 
-      {/* Mobile Drawer Overlay */}
       {menuOpen && (
         <div className="fixed inset-0 z-50 flex sm:hidden animate-fade-in">
-          {/* Backdrop */}
           <div
             onClick={() => setMenuOpen(false)}
             className="fixed inset-0 bg-black/75 backdrop-blur-sm"
           />
-          {/* Drawer Content */}
           <div className="relative ml-auto flex h-full w-80 flex-col bg-surface border-l border-border p-5 shadow-2xl overflow-y-auto">
             <div className="flex items-center justify-between border-b border-border/60 pb-3 mb-4">
               <div className="flex items-center gap-2">
@@ -454,7 +438,6 @@ export function Navbar() {
               </button>
             </div>
 
-            {/* 4-Card Mode Switcher in Drawer */}
             <div className="mb-5">
               <div className="text-[11px] font-bold uppercase tracking-wider text-muted mb-2.5">
                 Switch Experience Mode
@@ -462,6 +445,7 @@ export function Navbar() {
               <div className="grid grid-cols-2 gap-2">
                 {modesList.map((m) => {
                   const isActive = mode === m.id;
+                  const Icon = m.icon;
                   return (
                     <button
                       key={m.id}
@@ -473,7 +457,7 @@ export function Navbar() {
                       }`}
                     >
                       <div className="flex items-center justify-between w-full">
-                        <span className="text-xl">{m.icon}</span>
+                        <Icon className="text-xl" />
                         {isActive && (
                           <span className="h-2 w-2 rounded-full bg-accent animate-ping" />
                         )}
@@ -496,7 +480,6 @@ export function Navbar() {
               </div>
             </div>
 
-            {/* Quick Navigation Links */}
             <div className="border-t border-border/60 pt-4">
               <div className="text-[11px] font-bold uppercase tracking-wider text-muted mb-2">
                 Navigation
@@ -539,7 +522,6 @@ export function Navbar() {
               </nav>
             </div>
 
-            {/* Genres Section in Mobile Drawer */}
             <div className="mt-5 border-t border-border/60 pt-4 flex-1">
               <div className="flex items-center justify-between mb-2.5">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-muted">
