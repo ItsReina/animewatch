@@ -24,8 +24,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  referrer: "no-referrer",
   title: {
-    default: "AnimeWatch — Watch Anime Online Free",
+    default: "AnimeWatch — Watch Anime",
     template: "%s · AnimeWatch",
   },
   description:
