@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
+import { FaTrashAlt } from "react-icons/fa";
 
 interface HistoryItem {
   id: number;
@@ -14,6 +16,8 @@ interface HistoryItem {
 
 export function ContinueWatching() {
   const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const cancelRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const loadHistory = () => {
@@ -21,7 +25,6 @@ export function ContinueWatching() {
         const stored = localStorage.getItem("animewatch_history");
         if (stored) {
           const list = JSON.parse(stored) as HistoryItem[];
-          // Sort by timestamp desc, limit to 6
           const sorted = list
             .sort((a, b) => b.timestamp - a.timestamp)
             .slice(0, 6);
@@ -33,7 +36,6 @@ export function ContinueWatching() {
     };
 
     loadHistory();
-    // Refresh history when storage changes
     window.addEventListener("storage", loadHistory);
     window.addEventListener("history-update", loadHistory);
 
@@ -42,6 +44,31 @@ export function ContinueWatching() {
       window.removeEventListener("history-update", loadHistory);
     };
   }, []);
+
+  const closeConfirm = useCallback(() => setConfirmOpen(false), []);
+
+  const clearHistory = useCallback(() => {
+    try {
+      localStorage.removeItem("animewatch_history");
+    } catch {}
+    setHistory([]);
+    setConfirmOpen(false);
+  }, []);
+
+  useEffect(() => {
+    if (!confirmOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setConfirmOpen(false);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    cancelRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [confirmOpen]);
 
   if (history.length === 0) return null;
 
@@ -53,13 +80,8 @@ export function ContinueWatching() {
           Continue Watching
         </h2>
         <button
-          onClick={() => {
-            if (confirm("Clear your watch history?")) {
-              localStorage.removeItem("animewatch_history");
-              setHistory([]);
-            }
-          }}
-          className="text-xs text-muted hover:text-foreground hover:underline"
+          onClick={() => setConfirmOpen(true)}
+          className="text-xs text-muted hover:text-foreground hover:underline cursor-pointer"
         >
           Clear History
         </button>
@@ -102,6 +124,58 @@ export function ContinueWatching() {
           </Link>
         ))}
       </div>
+
+      {confirmOpen &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-fade-in"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="clear-history-title"
+            aria-describedby="clear-history-desc"
+          >
+            <div
+              onClick={closeConfirm}
+              className="absolute inset-0 bg-black/75 backdrop-blur-sm"
+            />
+            <div className="relative w-full max-w-sm overflow-hidden rounded-2xl border border-border bg-surface p-6 shadow-2xl shadow-black/60 animate-modal-pop">
+              <div className="pointer-events-none absolute -top-16 left-1/2 h-32 w-48 -translate-x-1/2 rounded-full bg-accent/20 blur-3xl" />
+              <div className="relative flex flex-col items-center text-center">
+                <div className="grid h-14 w-14 place-items-center rounded-full bg-accent/15 text-accent ring-1 ring-accent/30">
+                  <FaTrashAlt className="text-xl" />
+                </div>
+                <h3
+                  id="clear-history-title"
+                  className="mt-4 text-lg font-bold text-foreground"
+                >
+                  Clear watch history?
+                </h3>
+                <p
+                  id="clear-history-desc"
+                  className="mt-1.5 text-sm leading-relaxed text-muted"
+                >
+                  All titles in Continue Watching will be removed from this device. This action can&apos;t be undone.
+                </p>
+                <div className="mt-6 grid w-full grid-cols-2 gap-3">
+                  <button
+                    ref={cancelRef}
+                    onClick={closeConfirm}
+                    className="cursor-pointer rounded-xl border border-border bg-surface-2 px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-border focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={clearHistory}
+                    className="cursor-pointer rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-accent/30 transition-colors hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                  >
+                    Clear History
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }
